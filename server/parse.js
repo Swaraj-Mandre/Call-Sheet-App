@@ -59,7 +59,8 @@ Extract only what the text says. Never invent scenes, people, times or places.
 - shootDay: production title, shoot date, location and general call time, only if stated.
 - Write every time as 24-hour HH:MM (6:45am -> 06:45, 2.30 pm -> 14:30).
 - Write the date as YYYY-MM-DD. If the year is missing, use the year of today's date: {today}.
-- Use an empty string for anything not stated.`
+- Use an empty string for anything not stated.
+- "Day 12" or "Shoot day 3" counts shooting days. It is never the date and never the production title.`
 
 // Builds what we send to Groq. Exported so a test can check it.
 export function buildGroqRequest(notes, today = new Date().toISOString().slice(0, 10)) {
