@@ -623,6 +623,15 @@ input {
   color: var(--hero-ink);
 }
 
+.brand-logo {
+  display: block;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
 /* The clapper stripes along the top of the hero card. */
 .stripes {
   position: absolute;
