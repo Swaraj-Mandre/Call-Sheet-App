@@ -6,6 +6,9 @@ import EntrySection from './components/EntrySection.jsx'
 import CallSheet from './components/CallSheet.jsx'
 import UndoToast from './components/UndoToast.jsx'
 import AiHelper from './components/AiHelper.jsx'
+import SheetActions from './components/SheetActions.jsx'
+import SharedView from './components/SharedView.jsx'
+import { readSharedFromHash } from './lib/share.js'
 import {
   createEmptySheet,
   createId,
@@ -43,6 +46,8 @@ export default function App() {
   const [saveState, setSaveState] = useState('saved')
   const [undo, setUndo] = useState(null)
   const undoTimer = useRef(null)
+  // Opened from a share link? Then show that sheet read-only instead of the editor.
+  const [shared, setShared] = useState(() => readSharedFromHash())
 
   // Save after every change. React runs this after the screen updates,
   // whenever `sheet` is a different object from last time.
@@ -107,10 +112,36 @@ export default function App() {
     undoTimer.current = setTimeout(() => setUndo(null), UNDO_SECONDS * 1000)
   }
 
+  // A short notice with no Undo button, e.g. "Link copied".
+  function notify(message) {
+    offerUndo(message, null)
+  }
+
+  // --- Shared links --------------------------------------------------------
+  function leaveSharedView() {
+    // Drop the "#s=..." from the address so a refresh opens the editor.
+    window.history.replaceState(null, '', window.location.pathname)
+    setShared({ status: 'none' })
+  }
+
+  function makeCopyOfShared() {
+    if (hasContent(sheet) && !window.confirm('Replace your own sheet with this shared one?')) return
+    setSheet(shared.sheet)
+    leaveSharedView()
+  }
+
   function handleUndo() {
     undo?.restore()
     clearTimeout(undoTimer.current)
     setUndo(null)
+  }
+
+  if (shared.status !== 'none') {
+    return (
+      <MotionConfig reducedMotion="user">
+        <SharedView shared={shared} onMakeCopy={makeCopyOfShared} onLeave={leaveSharedView} />
+      </MotionConfig>
+    )
   }
 
   return (
@@ -175,6 +206,7 @@ export default function App() {
           </div>
 
           <div className="pane pane--sheet">
+            {hasContent(sheet) && <SheetActions sheet={sheet} onNotify={notify} />}
             <CallSheet sheet={sheet} onLoadSample={loadSample} />
           </div>
         </main>

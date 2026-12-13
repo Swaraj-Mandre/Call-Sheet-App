@@ -16,9 +16,12 @@ export default function UndoToast({ undo, onUndo }) {
             transition={{ duration: 0.2 }}
           >
             <span>{undo.message}</span>
-            <button type="button" onClick={onUndo}>
-              Undo
-            </button>
+            {/* Plain notices (like "Link copied") have nothing to undo. */}
+            {undo.restore && (
+              <button type="button" onClick={onUndo}>
+                Undo
+              </button>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

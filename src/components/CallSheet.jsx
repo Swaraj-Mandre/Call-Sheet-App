@@ -14,9 +14,11 @@ export default function CallSheet({ sheet, onLoadSample }) {
       <div className="sheet-empty">
         <p className="sheet-empty-title">Your call sheet appears here</p>
         <p>Fill in the shoot day, or see a finished one first.</p>
-        <button type="button" className="button button--primary" onClick={onLoadSample}>
-          Load a sample shoot day
-        </button>
+        {onLoadSample && (
+          <button type="button" className="button button--primary" onClick={onLoadSample}>
+            Load a sample shoot day
+          </button>
+        )}
       </div>
     )
   }

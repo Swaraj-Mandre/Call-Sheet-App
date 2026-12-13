@@ -852,6 +852,85 @@ input {
   cursor: pointer;
 }
 
+/* ---------- Share and print ---------- */
+.sheet-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.sheet-actions .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+
+/* A shared link shows only the sheet, centred at a readable width. */
+.workspace--single {
+  display: block;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.save-state--shared::before {
+  background: var(--signal);
+}
+
+/* Paper copy: just the sheet, black on white, no buttons or colour fills,
+   so it prints cleanly on any office printer and saves ink. */
+@media print {
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  .topbar,
+  .view-switch,
+  .pane--edit,
+  .sheet-actions,
+  .credit,
+  .toast,
+  .sheet-empty button {
+    display: none !important;
+  }
+
+  .workspace,
+  .workspace--single {
+    display: block;
+    max-width: none;
+    padding: 0;
+  }
+
+  .pane--sheet {
+    display: block !important;
+    position: static;
+  }
+
+  .sheet,
+  .sheet-hero {
+    background: #fff !important;
+    color: #000 !important;
+    border: 1px solid #000;
+    box-shadow: none;
+  }
+
+  .sheet-hero * {
+    color: #000 !important;
+  }
+
+  .sheet-section li,
+  .timeline li {
+    break-inside: avoid;
+  }
+
+  a {
+    color: #000;
+    text-decoration: none;
+  }
+}
+
 /* People who ask their device for less motion get still screens. */
 @media (prefers-reduced-motion: reduce) {
   *,
