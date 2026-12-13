@@ -920,16 +920,28 @@ input {
     display: none !important;
   }
 
+  /* !important: the laptop rules come later in this file and would
+     otherwise keep the two-column grid on paper. */
   .workspace,
   .workspace--single {
-    display: block;
-    max-width: none;
-    padding: 0;
+    display: block !important;
+    max-width: none !important;
+    padding: 0 !important;
   }
 
+  /* On laptops the sheet lives in a sticky box with its own scrollbar.
+     Paper has no scrolling, so undo all of that and let it run full width
+     and full length, onto a second page if it needs one. */
   .pane--sheet {
     display: block !important;
-    position: static;
+    position: static !important;
+    width: 100% !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .sheet {
+    overflow: visible;
   }
 
   .sheet,
