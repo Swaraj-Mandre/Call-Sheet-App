@@ -3,6 +3,7 @@ import {
   compareSceneNumbers,
   createEmptySheet,
   hasContent,
+  mergeFound,
   normaliseSheet,
   sortCast,
   sortScenes,
@@ -69,6 +70,31 @@ describe('validation', () => {
   it('needs a cast name and a call time; character is optional', () => {
     expect(validateCast({ name: '  ', callTime: '06:00' })).toHaveProperty('name')
     expect(validateCast({ name: 'Anjali', callTime: '06:00', character: '' })).toEqual({})
+  })
+})
+
+describe('mergeFound', () => {
+  it('adds new rows with ids and only fills shoot-day fields that are empty', () => {
+    const sheet = {
+      ...createEmptySheet(),
+      title: 'My title',
+      scenes: [{ id: 'old', number: '1', description: '', time: '07:00' }],
+    }
+    const found = {
+      title: 'AI title',
+      date: '2026-12-14',
+      location: '',
+      generalCall: '06:00',
+      scenes: [{ number: '2', description: 'Pier', time: '08:00' }],
+      cast: [{ name: 'Anjali', character: '', callTime: '06:00' }],
+    }
+
+    const merged = mergeFound(sheet, found)
+    expect(merged.title).toBe('My title') // never overwrite what you typed
+    expect(merged.date).toBe('2026-12-14')
+    expect(merged.scenes.map((s) => s.number)).toEqual(['1', '2'])
+    expect(merged.scenes[1].id).toBeTruthy()
+    expect(merged.cast).toHaveLength(1)
   })
 })
 

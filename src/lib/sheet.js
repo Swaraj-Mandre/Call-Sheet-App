@@ -62,6 +62,22 @@ export function validateCast({ name, callTime }) {
   return errors
 }
 
+// Adds what the AI helper found to the current sheet. New scenes and cast are
+// appended (with fresh ids); shoot-day fields are only filled where they are
+// still empty, so the helper never overwrites something you typed yourself.
+export function mergeFound(sheet, found) {
+  const fillIfEmpty = (field) => sheet[field] || found[field] || ''
+  return {
+    ...sheet,
+    title: fillIfEmpty('title'),
+    date: fillIfEmpty('date'),
+    location: fillIfEmpty('location'),
+    generalCall: fillIfEmpty('generalCall'),
+    scenes: [...sheet.scenes, ...found.scenes.map((row) => ({ ...row, id: createId() }))],
+    cast: [...sheet.cast, ...found.cast.map((row) => ({ ...row, id: createId() }))],
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Data that comes from outside our own code (browser storage today, a shared
 // link or the AI helper later) could be anything: old formats, hand edits,

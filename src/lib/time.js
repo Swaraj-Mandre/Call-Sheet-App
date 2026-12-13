@@ -49,6 +49,31 @@ export function formatDate(value) {
   return `${WEEKDAYS[date.getDay()]}, ${day} ${MONTHS[month - 1]} ${year}`
 }
 
+// Turns the ways people (and AI models) write times into our "HH:MM":
+// "6:45am" -> "06:45", "10.30" -> "10:30", "7 PM" -> "19:00", "12am" -> "00:00".
+// Returns "" when it is not a time we can trust, rather than guessing.
+const LOOSE_TIME = /^\s*(\d{1,2})(?:[:.](\d{2}))?\s*(?:([ap])\.?\s*m\.?)?\s*$/i
+
+export function toTime24(value) {
+  if (typeof value !== 'string') return ''
+  const match = LOOSE_TIME.exec(value)
+  if (!match) return ''
+
+  let hours = Number(match[1])
+  const minutes = Number(match[2] ?? 0)
+  const period = match[3]?.toLowerCase()
+
+  if (minutes > 59) return ''
+  if (period) {
+    if (hours < 1 || hours > 12) return '' // "13 pm" is not a real time
+    hours = (hours % 12) + (period === 'p' ? 12 : 0)
+  } else if (hours > 23) {
+    return ''
+  }
+
+  return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`
+}
+
 // Sort helper for times. Valid times go in clock order; rows without a time
 // (or with a broken one) go to the end, so they never hide the real schedule.
 export function compareTimes(a, b) {

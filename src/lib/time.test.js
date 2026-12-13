@@ -1,5 +1,27 @@
 import { describe, expect, it } from 'vitest'
-import { compareTimes, formatDate, formatTime, isValidDate, isValidTime } from './time.js'
+import { compareTimes, formatDate, formatTime, isValidDate, isValidTime, toTime24 } from './time.js'
+
+describe('toTime24', () => {
+  it('understands the usual ways people write times', () => {
+    expect(toTime24('6:45am')).toBe('06:45')
+    expect(toTime24('6:45 A.M.')).toBe('06:45')
+    expect(toTime24('10.30')).toBe('10:30')
+    expect(toTime24('7 PM')).toBe('19:00')
+    expect(toTime24('19:30')).toBe('19:30')
+  })
+
+  it('gets midnight and noon right', () => {
+    expect(toTime24('12am')).toBe('00:00')
+    expect(toTime24('12:15 pm')).toBe('12:15')
+  })
+
+  it('refuses things that are not times', () => {
+    expect(toTime24('25:00')).toBe('')
+    expect(toTime24('13 pm')).toBe('')
+    expect(toTime24('after lunch')).toBe('')
+    expect(toTime24(null)).toBe('')
+  })
+})
 
 describe('isValidTime', () => {
   it('accepts 24-hour HH:MM times', () => {
