@@ -10,9 +10,13 @@ export default function Header({ view, onViewChange, saveState }) {
         <ClapperMark />
         <div>
           <p className="brand-name">Call Sheet</p>
-          <p className={`save-state save-state--${saveState}`} role="status">
-            {saveState === 'failed' ? 'Not saved on this device' : 'Saved on this device'}
-          </p>
+          {/* Saving is silent when it works. We only speak up when it fails
+              (e.g. private browsing with storage blocked), in plain words. */}
+          {saveState === 'failed' && (
+            <p className="save-state save-state--failed" role="status">
+              Changes won't be kept after you close this page
+            </p>
+          )}
         </div>
       </div>
 
