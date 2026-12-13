@@ -1,0 +1,18 @@
+# Installed packages (anyone can rebuild them with `npm install`)
+node_modules/
+
+# Build output from `npm run build`
+dist/
+
+# Secrets stay on this machine only. `.env.example` shows what is needed.
+.env
+.env.local
+
+# Vercel CLI link folder, if we ever use it
+.vercel/
+
+# Editor and OS clutter
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
