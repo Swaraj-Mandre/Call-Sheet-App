@@ -1,21 +1,54 @@
 /*
-  Phone first: the base styles are for a narrow screen, and the media query
-  at the bottom only widens things for laptops. Crew read call sheets on
-  their phones, so that is the screen that has to look right.
+  Design: "clapperboard on warm paper".
+  - Warm off-white paper and near-black ink: calmer on the eyes than pure
+    white and pure black, especially outdoors or at 5 AM.
+  - One loud colour, clapperboard yellow, used only where the eye must land
+    first: the general call time, the main button, a row that just moved.
+  - Phone first: base styles are for a narrow screen; the media queries at
+    the bottom widen things for laptops.
+  Full reasoning: 08_Design.md in the prep notes.
 */
 
+/* ---------- Colour and size tokens ---------- */
 :root {
-  --ink: #1d1d1b;
-  --muted: #6b6b66;
-  --paper: #f6f5f1;
+  --paper: #f6f4ee;
   --card: #ffffff;
-  --line: #e2e0d8;
-  --accent: #f2c200; /* clapperboard yellow */
-  --radius: 10px;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --ink: #1a1915;
+  --muted: #6e6b62;
+  --line: #e4e1d8;
+  --line-strong: #cfcbbf;
+  --signal: #f5c518;
+  --signal-soft: rgba(245, 197, 24, 0.22);
+  --danger: #b4412f;
+  --hero-bg: #16150f; /* the clapper slate, dark in both themes */
+  --hero-ink: #f6f4ee;
+
+  --radius: 12px;
+  --radius-small: 8px;
+  --shadow: 0 1px 2px rgba(26, 25, 21, 0.06);
+
+  color-scheme: light dark;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Malayalam', sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
   color: var(--ink);
   background: var(--paper);
-  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Night shoots: follow the phone's dark setting. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #121210;
+    --card: #1b1a17;
+    --ink: #edebe4;
+    --muted: #a29e93;
+    --line: #2c2a26;
+    --line-strong: #3d3a34;
+    --danger: #e07a64;
+    --hero-bg: #0b0b09;
+    --shadow: none;
+  }
 }
 
 * {
@@ -26,38 +59,661 @@ body {
   margin: 0;
 }
 
-.page {
-  max-width: 720px;
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+/* Times line up in columns because every digit takes the same width. */
+.entry-time,
+.hero-time,
+.cast-time,
+.timeline-time {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 3px solid var(--signal);
+  outline-offset: 2px;
+}
+
+/* ---------- Page frame ---------- */
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-name {
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.save-state {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.save-state::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: #3f9b5f;
+  vertical-align: middle;
+}
+
+.save-state--failed::before {
+  background: var(--danger);
+}
+
+/* Edit / Sheet switch (phones only) */
+.view-switch {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+}
+
+.view-switch button {
+  min-width: 64px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.view-switch button.is-active {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.workspace {
+  flex: 1;
+  width: 100%;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 16px;
 }
 
-h1 {
-  margin: 0 0 16px;
-  font-size: 1.75rem;
+/* On phones only one pane shows; the switch above picks which. */
+.workspace[data-view='edit'] .pane--sheet,
+.workspace[data-view='sheet'] .pane--edit {
+  display: none;
 }
 
-.eyebrow {
-  margin: 0;
+.pane {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.credit {
+  padding: 24px 16px 96px;
+  text-align: center;
   font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* ---------- Editor ---------- */
+.editor-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.panel {
+  padding: 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.panel-head h2 {
+  font-size: 0.8rem;
+  font-weight: 650;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
 }
 
-.card {
-  background: var(--card);
+.count {
+  min-width: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 16px;
-}
-
-.muted {
+  font-size: 0.75rem;
+  text-align: center;
   color: var(--muted);
 }
 
-@media (min-width: 768px) {
-  .page {
-    padding: 32px;
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.field--full {
+  grid-column: 1 / -1;
+}
+
+.field > span {
+  font-size: 0.8rem;
+  font-weight: 550;
+  color: var(--muted);
+}
+
+.field em {
+  font-style: normal;
+  font-weight: 400;
+  opacity: 0.8;
+}
+
+/* 16px text and 44px height: no zoom-in on iPhones, and easy to tap. */
+.field input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 1rem;
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-small);
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.field input:focus {
+  outline: none;
+  border-color: var(--ink);
+  background: var(--card);
+}
+
+.field input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.field-error {
+  color: var(--danger);
+  font-size: 0.8rem;
+}
+
+.empty-note {
+  color: var(--muted);
+  font-size: 0.9rem;
+  padding: 4px 0 8px;
+}
+
+.entry-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.entry {
+  border-radius: var(--radius-small);
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+
+/* The yellow wash on a row that was just added or moved. */
+.entry--flash {
+  animation: flash 1.2s ease-out;
+}
+
+@keyframes flash {
+  from {
+    background: var(--signal-soft);
+    border-color: var(--signal);
+  }
+}
+
+.entry--new {
+  margin-top: 6px;
+  border-style: dashed;
+}
+
+.entry-row {
+  display: grid;
+  grid-template-columns: 76px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 8px 12px;
+}
+
+.entry-time {
+  font-weight: 650;
+}
+
+.entry-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Descriptions get up to two lines on a phone, then end with "...". */
+.entry-text span {
+  color: var(--muted);
+  font-size: 0.9rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.entry-actions {
+  display: flex;
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.icon-button:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.icon-button--danger:hover {
+  color: var(--danger);
+}
+
+.entry-form {
+  padding: 12px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.add-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.add-button:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.button {
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-weight: 550;
+  cursor: pointer;
+  transition: transform 0.1s, background 0.15s;
+}
+
+.button:active {
+  transform: scale(0.97);
+}
+
+.button--primary {
+  background: var(--signal);
+  color: #16150f; /* dark text on yellow in both themes */
+}
+
+.button--quiet {
+  background: transparent;
+  border-color: var(--line-strong);
+}
+
+.button--quiet:hover {
+  background: var(--card);
+}
+
+/* ---------- The call sheet ---------- */
+.sheet {
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.sheet-hero {
+  position: relative;
+  padding: 28px 20px 20px;
+  background: var(--hero-bg);
+  color: var(--hero-ink);
+}
+
+/* The clapper stripes along the top of the hero card. */
+.stripes {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 10px;
+  background: repeating-linear-gradient(-45deg, #f5c518 0 12px, #16150f 12px 24px);
+}
+
+.hero-title {
+  font-size: 1.1rem;
+  font-weight: 650;
+  margin-bottom: 16px;
+}
+
+.hero-label {
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.hero-time {
+  font-size: 3.5rem;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--signal);
+}
+
+.hero-facts {
+  display: grid;
+  gap: 12px;
+  margin: 20px 0 0;
+}
+
+.hero-facts dt {
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.hero-facts dd {
+  margin: 2px 0 0;
+}
+
+.hero-facts a {
+  color: inherit;
+  text-decoration-color: var(--signal);
+  text-underline-offset: 3px;
+}
+
+.hero-facts a svg {
+  vertical-align: -2px;
+  color: var(--signal);
+}
+
+.sheet-section {
+  padding: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.sheet-section h3 {
+  margin-bottom: 12px;
+  font-size: 0.8rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.cast-calls,
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Name on the left where the eye scans down, time on the right. */
+.cast-calls li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.cast-calls li:last-child {
+  border-bottom: 0;
+}
+
+.cast-who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cast-who span {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.cast-time {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Scenes as a timeline: a rail on the left, a dot per scene. */
+.timeline li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: 12px;
+  padding: 0 0 18px;
+}
+
+.timeline li::before {
+  content: '';
+  position: absolute;
+  left: 82px;
+  top: 8px;
+  bottom: -8px;
+  width: 1px;
+  background: var(--line-strong);
+}
+
+.timeline li:last-child::before {
+  display: none;
+}
+
+.timeline-time {
+  font-weight: 700;
+}
+
+.timeline-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: 14px;
+}
+
+.timeline-body::before {
+  content: '';
+  position: absolute;
+  left: -9px;
+  top: 7px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--signal);
+  box-shadow: 0 0 0 3px var(--card);
+}
+
+.scene-badge {
+  align-self: flex-start;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.sheet-footer {
+  padding: 14px 20px;
+  border-top: 1px solid var(--line);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.sheet-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 24px;
+  text-align: center;
+  color: var(--muted);
+  background: var(--card);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+}
+
+.sheet-empty-title {
+  color: var(--ink);
+  font-weight: 650;
+  font-size: 1.1rem;
+}
+
+.sheet-empty .button {
+  margin-top: 8px;
+}
+
+/* ---------- Undo toast ---------- */
+.toast-area {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 20px;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 10px 10px 18px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  pointer-events: auto;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+.toast button {
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--signal);
+  color: #16150f;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+/* ---------- Laptop: editor and live sheet side by side ---------- */
+@media (min-width: 960px) {
+  .view-switch {
+    display: none;
+  }
+
+  .topbar {
+    padding: 14px 32px;
+  }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 32px;
+    padding: 24px 32px;
+  }
+
+  /* Both panes show, whatever the switch says. */
+  .workspace[data-view] .pane {
+    display: flex;
+  }
+
+  /* The sheet stays in view while the editor scrolls. */
+  .pane--sheet {
+    position: sticky;
+    top: 88px;
+    align-self: start;
+    max-height: calc(100vh - 112px);
+    overflow-y: auto;
+  }
+
+  .hero-facts {
+    grid-template-columns: 1fr 1fr;
   }
 }
