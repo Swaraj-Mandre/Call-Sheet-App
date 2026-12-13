@@ -33,7 +33,7 @@ A tiny call sheet for a film shoot. Enter the shoot day, add scenes and cast, an
 | Vitest | Automated tests |
 
 ## AI use walkthrough
-- **Claude Code (Opus):** I used it to build the app. I already knew which tech stack I wanted, so I gave it the stack above, and let it advise me as we went. Some parts of the stack were improved after proper research, including Reddit threads and official docs.
+- I used Claude Code (Opus) to build the app. I already knew which tech stack I wanted, so I gave it the stack above, and let it advise me as we went. Some parts of the stack were improved after proper research, including Reddit threads and official docs.
 - **Groq `gpt-oss-20b`:** the model inside the app's AI helper.
 
 ## Time
