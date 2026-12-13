@@ -477,9 +477,20 @@ input {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  /* A light disc, so the black slate and yellow stripes read in both themes. */
-  background: #f6f4ee;
-  border: 1px solid var(--line-strong);
+  /* The AI badge: black clapper on a yellow disc, the same in both themes. */
+  background: var(--signal);
+  color: #16150f;
+}
+
+/* Smaller copy of the badge in the open panel's heading. */
+.ai-badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--signal);
   color: #16150f;
 }
 

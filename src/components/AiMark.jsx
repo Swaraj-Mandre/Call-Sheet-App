@@ -1,25 +1,26 @@
-﻿// A small clapperboard, used as the AI helper's symbol: a black slate with
-// the yellow and black diagonal stripes on the clapper arm. Pure SVG, so it
-// stays sharp at any size and needs no image file. The black parts use the
-// text colour, so the slate shows on light and dark backgrounds alike.
-export default function AiMark({ size = 22 }) {
+﻿// The AI helper's symbol: a small clapperboard in one colour (the text
+// colour), so it can sit on the yellow AI badge like the old star did and
+// read as "AI here", not as part of the company logo.
+export default function AiMark({ size = 20 }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" className="ai-mark">
-      <defs>
-        <clipPath id="ai-mark-arm">
-          <rect x="3" y="6" width="26" height="7" rx="1.5" />
-        </clipPath>
-      </defs>
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="ai-mark"
+    >
       {/* the slate */}
-      <rect x="3" y="13" width="26" height="15" rx="2" fill="currentColor" />
-      {/* the clapper arm, tilted open, with stripes clipped to its shape */}
-      <g transform="rotate(-12 3 13)">
-        <g clipPath="url(#ai-mark-arm)">
-          <rect x="3" y="6" width="26" height="7" fill="#f5c518" />
-          {[0, 1, 2, 3].map((i) => (
-            <path key={i} d={`M${6 + i * 7} 6h4l-5 7h-4z`} fill="currentColor" />
-          ))}
-        </g>
+      <rect x="3" y="10" width="18" height="11" rx="1.5" fill="currentColor" />
+      {/* the clapper arm, tilted open, with its diagonal stripes */}
+      <g transform="rotate(-14 3 10)">
+        <rect x="3" y="5" width="18" height="5" rx="1" />
+        <path d="M8 5l-2.5 5M13 5l-2.5 5M18 5l-2.5 5" />
       </g>
     </svg>
   )
