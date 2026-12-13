@@ -6,10 +6,12 @@ A tiny call sheet for a film shoot. Enter the shoot day, add scenes and cast, an
 
 Built as a take-home task for Pauly Jr Pictures. This is not an official Pauly Jr product.
 
+![Laptop: the editor beside the finished call sheet](docs/screenshots/4-laptop.png)
+
 <p>
-  <img src="docs/screenshots/1-sheet.png" width="230" alt="The finished call sheet on a phone">
-  <img src="docs/screenshots/2-editor.png" width="230" alt="Adding scenes and cast">
-  <img src="docs/screenshots/3-ai-helper.png" width="230" alt="The AI helper showing what it found">
+  <img src="docs/screenshots/1-phone-editor.jpeg" width="230" alt="Phone: the shoot day form and the AI helper">
+  <img src="docs/screenshots/2-phone-scenes-cast.jpeg" width="230" alt="Phone: adding scenes and cast">
+  <img src="docs/screenshots/3-phone-sheet.jpeg" width="230" alt="Phone: the Sheet tab before anything is added">
 </p>
 
 ## What it does
