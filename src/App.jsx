@@ -5,10 +5,12 @@ import ShootDayForm from './components/ShootDayForm.jsx'
 import EntrySection from './components/EntrySection.jsx'
 import CallSheet from './components/CallSheet.jsx'
 import UndoToast from './components/UndoToast.jsx'
+import AiHelper from './components/AiHelper.jsx'
 import {
   createEmptySheet,
   createId,
   hasContent,
+  mergeFound,
   sortCast,
   sortScenes,
   validateCast,
@@ -85,6 +87,13 @@ export default function App() {
     if (hasContent(previous)) offerUndo('Sample day loaded', () => setSheet(previous))
   }
 
+  // The AI helper hands over what it found only after you press "Add".
+  function addFound(found) {
+    const previous = sheet
+    setSheet((current) => mergeFound(current, found))
+    offerUndo('Added from your notes', () => setSheet(previous))
+  }
+
   function startOver() {
     if (!window.confirm('Clear the whole sheet and start again?')) return
     const previous = sheet
@@ -123,6 +132,8 @@ export default function App() {
                 </button>
               )}
             </div>
+
+            <AiHelper onAdd={addFound} />
 
             <ShootDayForm sheet={sheet} onChange={updateDay} />
 

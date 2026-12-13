@@ -437,6 +437,176 @@ input {
   background: var(--card);
 }
 
+/* ---------- AI helper ---------- */
+/* Closed: one inviting row. Open: the notes box and results. */
+.ai-launch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  text-align: left;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+.ai-launch:hover {
+  border-color: var(--signal);
+  transform: translateY(-1px);
+}
+
+.ai-launch > span:last-child {
+  display: flex;
+  flex-direction: column;
+}
+
+.ai-launch > span:last-child span {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.ai-launch-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--signal);
+  color: #16150f;
+}
+
+.ai-panel .panel-head > svg {
+  color: var(--signal);
+}
+
+.link-button {
+  margin-left: auto;
+  padding: 4px 6px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.ai-row .link-button {
+  margin-left: 0;
+}
+
+.ai-notes {
+  width: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-small);
+  resize: vertical;
+}
+
+.ai-notes:focus {
+  outline: none;
+  border-color: var(--ink);
+  background: var(--card);
+}
+
+.ai-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 6px 0 12px;
+}
+
+.char-count {
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ai-error {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-small);
+  border: 1px solid var(--danger);
+  color: var(--danger);
+  font-size: 0.9rem;
+}
+
+.button--wide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+}
+
+.button--primary svg {
+  vertical-align: -3px;
+}
+
+/* "Working on it": rows with light sweeping across, where results will appear. */
+.skeleton-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.skeleton-row {
+  height: 44px;
+  border-radius: var(--radius-small);
+  background: linear-gradient(90deg, var(--line) 0%, var(--paper) 50%, var(--line) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s linear infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.ai-summary {
+  margin-bottom: 10px;
+}
+
+.found-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+}
+
+.found-list li {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.found-list li:last-child {
+  border-bottom: 0;
+}
+
+.fine-print {
+  margin-top: 8px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
 /* ---------- The call sheet ---------- */
 .sheet {
   overflow: hidden;
@@ -680,6 +850,17 @@ input {
   color: #16150f;
   font-weight: 650;
   cursor: pointer;
+}
+
+/* People who ask their device for less motion get still screens. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* ---------- Laptop: editor and live sheet side by side ---------- */
