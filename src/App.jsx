@@ -212,7 +212,7 @@ export default function App() {
         </main>
 
         <footer className="credit">
-          A take-home for Pauly Jr Pictures · built by Swaraj Mandre
+          Pauly Jr Pictures
         </footer>
 
         <UndoToast undo={undo} onUndo={handleUndo} />

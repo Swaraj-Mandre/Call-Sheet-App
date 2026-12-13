@@ -42,7 +42,7 @@ export default function SharedView({ shared, onMakeCopy, onLeave }) {
         )}
       </main>
 
-      <footer className="credit">A take-home for Pauly Jr Pictures · built by Swaraj Mandre</footer>
+      <footer className="credit">Pauly Jr Pictures</footer>
     </div>
   )
 }
