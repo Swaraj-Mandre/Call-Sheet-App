@@ -30,10 +30,13 @@ export default function CallSheet({ sheet, onLoadSample }) {
     <article className="sheet" aria-label="Call sheet">
       <header className="sheet-hero">
         <div className="stripes" aria-hidden="true" />
-        <p className="hero-title">{sheet.title || 'Untitled production'}</p>
-
-        <p className="hero-label">General call</p>
-        <p className="hero-time">{formatTime(sheet.generalCall) || 'Time to be set'}</p>
+        {/* On wide screens the hero splits: the call time on the left,
+            date and place on the right. On phones they stack. */}
+        <div className="hero-main">
+          <p className="hero-title">{sheet.title || 'Untitled production'}</p>
+          <p className="hero-label">General call</p>
+          <p className="hero-time">{formatTime(sheet.generalCall) || 'Time to be set'}</p>
+        </div>
 
         <dl className="hero-facts">
           <div>
@@ -55,7 +58,10 @@ export default function CallSheet({ sheet, onLoadSample }) {
         </dl>
       </header>
 
-      <section className="sheet-section" aria-labelledby="sheet-cast">
+      {/* Phones: cast then scenes, one under the other.
+          Laptops: scenes and cast side by side, so the whole day fits on screen. */}
+      <div className="sheet-body">
+      <section className="sheet-section sheet-section--cast" aria-labelledby="sheet-cast">
         <h3 id="sheet-cast">Cast calls</h3>
         {cast.length === 0 ? (
           <p className="empty-note">No cast added yet.</p>
@@ -76,7 +82,7 @@ export default function CallSheet({ sheet, onLoadSample }) {
         )}
       </section>
 
-      <section className="sheet-section" aria-labelledby="sheet-scenes">
+      <section className="sheet-section sheet-section--scenes" aria-labelledby="sheet-scenes">
         <h3 id="sheet-scenes">Scenes</h3>
         {scenes.length === 0 ? (
           <p className="empty-note">No scenes added yet.</p>
@@ -96,6 +102,7 @@ export default function CallSheet({ sheet, onLoadSample }) {
           </ol>
         )}
       </section>
+      </div>
 
       <footer className="sheet-footer">
         {sheet.scenes.length} scenes · {sheet.cast.length} cast · Made with Call Sheet

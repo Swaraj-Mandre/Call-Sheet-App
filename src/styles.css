@@ -268,7 +268,9 @@ input {
   background: var(--paper);
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-small);
-  transition: border-color 0.15s, background 0.15s;
+  /* Only the border fades: fading the background got stuck on the old
+     colour when the device switched between light and dark mid-visit. */
+  transition: border-color 0.15s;
 }
 
 .field input:focus {
@@ -475,12 +477,14 @@ input {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: var(--signal);
+  /* A light disc, so the black slate and yellow stripes read in both themes. */
+  background: #f6f4ee;
+  border: 1px solid var(--line-strong);
   color: #16150f;
 }
 
 .ai-panel .panel-head > svg {
-  color: var(--signal);
+  color: var(--ink);
 }
 
 .link-button {
@@ -984,5 +988,92 @@ input {
 
   .hero-facts {
     grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ---------- Big laptop and desktop screens (1200px and up) ----------
+   The phone layout stretched wide looked empty and cut the day off below
+   the fold. Here the page becomes a desk: a slim editor on the left and
+   the sheet as a wide document on the right, laid out like a printed
+   call sheet, with the whole day visible at once. */
+@media (min-width: 1200px) {
+  /* Line the top bar up with the content below it instead of the screen edges. */
+  .topbar {
+    padding-inline: max(40px, calc((100vw - 1440px) / 2 + 40px));
+  }
+
+  .workspace {
+    max-width: 1440px;
+    grid-template-columns: 420px minmax(0, 1fr);
+    gap: 40px;
+    padding: 28px 40px;
+  }
+
+  .pane--sheet {
+    top: 84px;
+    max-height: calc(100vh - 108px);
+  }
+
+  /* Hero: call time on the left, date and place on the right. */
+  .sheet-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 32px;
+    padding: 36px 36px 30px;
+  }
+
+  .hero-title {
+    font-size: 1.35rem;
+  }
+
+  .hero-time {
+    font-size: 5rem;
+  }
+
+  .hero-facts {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    margin: 0;
+    font-size: 1.05rem;
+  }
+
+  /* Scenes (the main schedule) get the wider column; cast sits beside them. */
+  .sheet-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    border-top: 1px solid var(--line);
+  }
+
+  .sheet-body .sheet-section {
+    border-top: 0;
+    padding: 28px 36px;
+  }
+
+  .sheet-section--scenes {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .sheet-section--cast {
+    grid-column: 2;
+    border-left: 1px solid var(--line);
+  }
+
+  .timeline li {
+    grid-template-columns: 86px 1fr;
+    font-size: 1.05rem;
+  }
+
+  .timeline li::before {
+    left: 92px;
+  }
+
+  .sheet-footer {
+    padding: 16px 36px;
+  }
+
+  .credit {
+    padding-bottom: 32px;
   }
 }

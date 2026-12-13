@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { motion } from 'motion/react'
 import Icon from './Icon.jsx'
+import AiMark from './AiMark.jsx'
 import { findRowsInText } from '../lib/api.js'
 import { formatDate, formatTime } from '../lib/time.js'
 
@@ -51,7 +52,7 @@ export default function AiHelper({ onAdd }) {
     return (
       <button type="button" className="ai-launch" onClick={() => setIsOpen(true)}>
         <span className="ai-launch-icon">
-          <Icon name="sparkle" />
+          <AiMark size={30} />
         </span>
         <span>
           <strong>Have a scene list already?</strong>
@@ -66,7 +67,7 @@ export default function AiHelper({ onAdd }) {
   return (
     <section className="panel ai-panel" aria-labelledby="ai-heading">
       <div className="panel-head">
-        <Icon name="sparkle" />
+        <AiMark />
         <h2 id="ai-heading">Fill from your notes</h2>
         <button type="button" className="link-button" onClick={() => setIsOpen(false)}>
           Close
@@ -108,7 +109,7 @@ export default function AiHelper({ onAdd }) {
             </div>
           ) : (
             <button type="button" className="button button--primary button--wide" onClick={handleFind}>
-              <Icon name="sparkle" /> Find scenes and cast
+              <AiMark size={20} /> Find scenes and cast
             </button>
           )}
         </>
