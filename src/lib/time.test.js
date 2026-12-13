@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatTime, isValidTime } from './time.js'
+import { compareTimes, formatDate, formatTime, isValidDate, isValidTime } from './time.js'
 
 describe('isValidTime', () => {
   it('accepts 24-hour HH:MM times', () => {
@@ -31,5 +31,36 @@ describe('formatTime', () => {
   it('keeps empty and unknown values visible instead of hiding them', () => {
     expect(formatTime('')).toBe('')
     expect(formatTime('after lunch')).toBe('after lunch')
+  })
+})
+
+describe('isValidDate', () => {
+  it('accepts real dates only', () => {
+    expect(isValidDate('2026-12-14')).toBe(true)
+    expect(isValidDate('2028-02-29')).toBe(true) // leap year
+    expect(isValidDate('2026-02-30')).toBe(false)
+    expect(isValidDate('14/12/2026')).toBe(false)
+  })
+})
+
+describe('formatDate', () => {
+  it('writes the date out with its weekday', () => {
+    expect(formatDate('2026-12-14')).toBe('Mon, 14 Dec 2026')
+  })
+
+  it('does not slip to the previous day', () => {
+    // A classic bug: new Date("2026-01-01") is UTC midnight.
+    expect(formatDate('2026-01-01')).toBe('Thu, 1 Jan 2026')
+  })
+
+  it('leaves empty input empty', () => {
+    expect(formatDate('')).toBe('')
+  })
+})
+
+describe('compareTimes', () => {
+  it('puts times in clock order, and missing times last', () => {
+    const times = ['14:00', '', '06:30', 'soon', '09:15']
+    expect([...times].sort(compareTimes)).toEqual(['06:30', '09:15', '14:00', '', 'soon'])
   })
 })
